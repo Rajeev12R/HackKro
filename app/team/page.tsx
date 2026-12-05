@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Award, CheckCircle2, Users, Rocket, Sparkles, ExternalLink } from "lucide-react"
@@ -44,15 +45,25 @@ export default function CampusAmbassadorPage() {
           <p className="text-base md:text-lg text-gray-200 max-w-2xl leading-relaxed drop-shadow-md mb-6">
             Lead the hacker movement at your university. Connect student developers with national hackathons, exclusive bootcamps, and top-tier industry opportunities.
           </p>
-          <Button 
-            size="lg" 
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-6 rounded-full shadow-lg transition-all transform hover:scale-105"
-            asChild
-          >
-            <a href={googleFormUrl} target="_blank" rel="noopener noreferrer">
-              Apply Now <ExternalLink className="ml-2 h-4 w-4" />
-            </a>
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button 
+              size="lg" 
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-6 rounded-full shadow-lg transition-all transform hover:scale-105"
+              asChild
+            >
+              <a href={googleFormUrl} target="_blank" rel="noopener noreferrer">
+                Apply Now <ExternalLink className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-semibold px-8 py-6 rounded-full backdrop-blur-sm"
+              asChild
+            >
+              <Link href="/ambassador/login">Ambassador Portal</Link>
+            </Button>
+          </div>
         </div>
       </section>
 

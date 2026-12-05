@@ -95,6 +95,9 @@ function Header() {
           <Link href="/organizer/dashboard" className="text-sm font-medium transition-colors hover:text-blue-600 text-blue-600 dark:text-blue-400 font-semibold">
             Organizer Portal
           </Link>
+          <Link href="/ambassador/dashboard" className="text-sm font-medium transition-colors hover:text-blue-600">
+            Ambassador Portal
+          </Link>
           <Link href="/team" className="text-sm font-medium transition-colors hover:text-blue-600">
             Campus Ambassadors
           </Link>
@@ -149,6 +152,13 @@ function Header() {
               onClick={toggleMenu}
             >
               Organizer Portal
+            </Link>
+            <Link
+              href="/ambassador/dashboard"
+              className="text-sm font-medium transition-colors hover:text-blue-600"
+              onClick={toggleMenu}
+            >
+              Ambassador Portal
             </Link>
             <Link
               href="/team"

@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
 import connectToDatabase from "@/lib/mongoose"
 import { EventRegistration } from "@/models/event-registration"
+import { Ambassador } from "@/models/ambassador"
+import { Referral } from "@/models/referral"
+import { PointsLedger } from "@/models/points-ledger"
 import nodemailer from "nodemailer"
 
 export const dynamic = "force-dynamic"
@@ -135,6 +138,7 @@ export async function POST(req: NextRequest) {
       githubUrl,
       linkedinUrl,
       additionalNotes,
+      referralCode,
     } = body
 
     // 1. Validation
@@ -214,12 +218,54 @@ export async function POST(req: NextRequest) {
       githubUrl: githubUrl?.trim(),
       linkedinUrl: linkedinUrl?.trim(),
       additionalNotes: additionalNotes?.trim(),
+      referralCode: referralCode?.trim()?.toUpperCase(),
       status: "confirmed",
       registeredAt: new Date(),
     })
 
     await newRegistration.save()
     console.log(`✅ Event registration saved: ${cleanEmail} for ${eventTitle} [${registrationId}]`)
+
+    // 5b. Attribute Ambassador Referral if a valid referralCode was provided
+    if (referralCode && String(referralCode).trim()) {
+      try {
+        const cleanRefCode = String(referralCode).trim().toUpperCase()
+        const ambassador = await Ambassador.findOne({
+          referralCode: cleanRefCode,
+          applicationStatus: "approved",
+        })
+        if (ambassador && ambassador.email.toLowerCase() !== cleanEmail) {
+          const existingRef = await Referral.findOne({
+            referredEmail: cleanEmail,
+            eventId: String(eventId).trim(),
+          })
+          if (!existingRef) {
+            const refDoc = await Referral.create({
+              ambassadorId: ambassador._id,
+              referralCode: cleanRefCode,
+              referredName: name.trim(),
+              referredEmail: cleanEmail,
+              eventId: String(eventId).trim(),
+              eventTitle: String(eventTitle).trim(),
+              registrationId,
+              status: "verified",
+              pointsAwarded: 50,
+              attributedAt: new Date(),
+            })
+            await PointsLedger.create({
+              ambassadorId: ambassador._id,
+              sourceType: "referral",
+              sourceId: refDoc._id.toString(),
+              description: `Verified event referral: ${String(eventTitle).trim()}`,
+              points: 50,
+              awardedBy: "system",
+            })
+          }
+        }
+      } catch (refErr) {
+        console.warn("⚠️ Referral attribution skipped:", refErr)
+      }
+    }
 
     // 6. Send Confirmation Email (Async, gracefully handled)
     try {

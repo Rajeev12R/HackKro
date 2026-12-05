@@ -22,6 +22,7 @@ export interface IEventRegistration extends Document {
   githubUrl?: string
   linkedinUrl?: string
   additionalNotes?: string
+  referralCode?: string
   status: "confirmed" | "waitlist" | "cancelled"
   registeredAt: Date
 }
@@ -111,6 +112,11 @@ const EventRegistrationSchema = new Schema<IEventRegistration>(
     additionalNotes: {
       type: String,
       trim: true,
+    },
+    referralCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
     },
     status: {
       type: String,
